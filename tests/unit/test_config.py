@@ -13,13 +13,13 @@ def test_defaults_are_demo_and_dry_run() -> None:
     s = Settings(_env_file=None)
     assert s.environment is Environment.DEMO
     assert s.dry_run is True
-    assert s.rest_base_url.startswith("https://demo-api.kalshi.co")
+    assert s.rest_base_url == "https://external-api.demo.kalshi.co/trade-api/v2"
     assert s.ws_base_url.startswith("wss://demo-api.kalshi.co")
 
 
 def test_prod_urls() -> None:
     s = Settings(_env_file=None, environment=Environment.PROD)
-    assert "api.elections.kalshi.com" in s.rest_base_url
+    assert s.rest_base_url == "https://external-api.kalshi.com/trade-api/v2"
     assert s.ws_base_url.startswith("wss://")
 
 

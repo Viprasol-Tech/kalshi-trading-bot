@@ -18,10 +18,9 @@ from typing import Any
 from urllib.parse import urlsplit
 
 import websockets
-from cryptography.hazmat.primitives.asymmetric import rsa
 
 from kalshi_bot.config import Settings
-from kalshi_bot.exchange.auth import build_auth_headers, load_private_key
+from kalshi_bot.exchange.auth import KalshiPrivateKey, build_auth_headers, load_private_key
 
 WS_PATH = "/trade-api/ws/v2"
 
@@ -33,7 +32,7 @@ class KalshiWebSocket:
         self,
         ws_url: str,
         api_key_id: str,
-        private_key: rsa.RSAPrivateKey,
+        private_key: KalshiPrivateKey,
     ) -> None:
         self._ws_url = ws_url
         self._api_key_id = api_key_id
