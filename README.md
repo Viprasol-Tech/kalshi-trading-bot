@@ -38,8 +38,8 @@
 
 ## ✨ Features
 
-- 🔐 **Kalshi-native auth** — correct RSA-PSS request signing (API key ID + RSA private key), the current Kalshi standard.
-- 🌐 **Async REST client** — market data, order book, balance, positions, order create/cancel.
+- 🔐 **Kalshi-native auth** — request signing with Ed25519 (Kalshi's default) or RSA-PSS keys.
+- 🌐 **Async REST client (Trade API v2)** — market data, order book, balance, positions, and order create/cancel via `/portfolio/events/orders`, with fixed-point (`*_dollars` / `*_fp`) values parsed as `Decimal`.
 - 📡 **WebSocket streaming** — real-time `orderbook_delta`, `ticker`, `trade`, `fill` channels.
 - 🧠 **Five bundled strategies** — `market_maker`, `momentum`, `mean_reversion`, `arbitrage`, and Kelly-sized `fair_value`.
 - 🧩 **Pluggable strategy API** — subclass one `Strategy` base class and ship your own in minutes.
@@ -103,7 +103,7 @@ A backtest prints a metrics table like this:
 
 ## 🔑 Getting Kalshi credentials
 
-1. Create a key in the Kalshi dashboard → **Profile → API Keys**. You receive an **API Key ID** and a one-time **RSA private key** download.
+1. Create a key in the Kalshi dashboard → **Profile → API Keys**. You receive an **API Key ID** and a one-time **private key** download (Ed25519 by default; RSA also works).
 2. Save the private key as `./secrets/kalshi_private_key.pem` (this path is git-ignored).
 3. Put your key ID in `.env`:
 
@@ -138,7 +138,7 @@ flowchart LR
 
 | Module | Responsibility |
 |---|---|
-| `kalshi_bot.exchange` | REST client, WebSocket, RSA-PSS auth, typed models (`Market`, `OrderBook`, `Fill`, `Position`, `Portfolio`) |
+| `kalshi_bot.exchange` | REST client, WebSocket, Ed25519/RSA-PSS auth, fixed-point helpers, typed models (`Market`, `OrderBook`, `Fill`, `Position`, `Portfolio`) |
 | `kalshi_bot.core` | Trading engine / poll loop |
 | `kalshi_bot.strategies` | `Strategy` base + five bundled examples |
 | `kalshi_bot.risk` | Pre-trade limits + fractional-Kelly sizing |
@@ -213,11 +213,11 @@ mypy src
 pytest
 ```
 
-The project is **mypy-strict** and ships **56 tests** covering auth, models, risk, all five strategies, the backtester (fills, PnL, fees, risk gating), the metrics, the config, and the CLI.
+The project is **mypy-strict** and ships **80 tests** covering auth (Ed25519 + RSA), models, the Trade API v2 order payload and fixed-point parsing, risk, all five strategies, the backtester (fills, PnL, fees, risk gating), the metrics, the config, and the CLI.
 
 ## 🗺️ Roadmap
 
-- [x] RSA-PSS authenticated REST client
+- [x] Authenticated REST client on Trade API v2 (create-order-v2, fixed-point prices and counts)
 - [x] WebSocket market-data streaming
 - [x] Strategy plugin system + five examples
 - [x] Risk manager with Kelly sizing
@@ -233,6 +233,9 @@ The project is **mypy-strict** and ships **56 tests** covering auth, models, ris
 
 **Does this place real trades out of the box?**
 No. Everything defaults to **dry-run** — orders are logged, not sent. You must pass `--live` and configure valid credentials to trade for real.
+
+**Does live order submission work with Kalshi's current API?**
+Orders are sent to Kalshi's create-order-v2 endpoint (`POST /portfolio/events/orders`) as fixed-point limit orders on the YES book; the legacy `/portfolio/orders` writes Kalshi removed in June 2026 are no longer used. Kalshi has no market orders, so use a limit price with `immediate_or_cancel` to take liquidity. The v2 path is covered by unit tests against mocked responses; run it in the `demo` environment before trusting it with real money.
 
 **Do I need a Kalshi account to try it?**
 No. `kalshi-bot backtest` and the examples run fully offline on synthetic data, and `kalshi-bot markets` reads public data without credentials.

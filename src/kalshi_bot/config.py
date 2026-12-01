@@ -21,12 +21,12 @@ class Environment(str, Enum):
     DEMO = "demo"
 
 
-# Base URLs per environment. The official starter code uses the
-# ``api.elections.kalshi.com`` / ``demo-api.kalshi.co`` hosts; these are exposed
-# as config so you can switch to ``external-api.*`` if Kalshi migrates.
+# REST base URLs per environment: Kalshi's current Trade API v2 hosts. The older
+# ``api.elections.kalshi.com`` / ``demo-api.kalshi.co`` hosts are still accepted
+# by Kalshi but documented as "shared"; WebSocket URLs below still use them.
 REST_BASE_URLS: dict[Environment, str] = {
-    Environment.PROD: "https://api.elections.kalshi.com/trade-api/v2",
-    Environment.DEMO: "https://demo-api.kalshi.co/trade-api/v2",
+    Environment.PROD: "https://external-api.kalshi.com/trade-api/v2",
+    Environment.DEMO: "https://external-api.demo.kalshi.co/trade-api/v2",
 }
 
 WS_BASE_URLS: dict[Environment, str] = {
@@ -67,7 +67,7 @@ class Settings(BaseSettings):
     api_key_id: str = Field(default="", description="Kalshi API key ID (UUID).")
     private_key_path: str = Field(
         default="./secrets/kalshi_private_key.pem",
-        description="Path to the RSA private key PEM file.",
+        description="Path to the Ed25519 or RSA private key PEM file.",
     )
 
     # --- Environment -----------------------------------------------------

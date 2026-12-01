@@ -6,7 +6,7 @@ All settings are read from environment variables (prefixed `KALSHI_`) and from a
 | Variable | Default | Description |
 |---|---|---|
 | `KALSHI_API_KEY_ID` | _(empty)_ | API key ID (UUID). Required for authenticated calls. |
-| `KALSHI_PRIVATE_KEY_PATH` | `./secrets/kalshi_private_key.pem` | Path to the RSA private key PEM file. |
+| `KALSHI_PRIVATE_KEY_PATH` | `./secrets/kalshi_private_key.pem` | Path to the Ed25519 or RSA private key PEM file. |
 | `KALSHI_ENVIRONMENT` | `demo` | `demo` (sandbox) or `prod` (live). |
 | `KALSHI_DRY_RUN` | `true` | Simulate orders instead of sending them. |
 | `KALSHI_REQUEST_TIMEOUT` | `10` | HTTP timeout in seconds. |
@@ -15,15 +15,14 @@ All settings are read from environment variables (prefixed `KALSHI_`) and from a
 
 | Environment | REST base URL | WebSocket base URL |
 |---|---|---|
-| `prod` | `https://api.elections.kalshi.com/trade-api/v2` | `wss://api.elections.kalshi.com/trade-api/ws/v2` |
-| `demo` | `https://demo-api.kalshi.co/trade-api/v2` | `wss://demo-api.kalshi.co/trade-api/ws/v2` |
+| `prod` | `https://external-api.kalshi.com/trade-api/v2` | `wss://api.elections.kalshi.com/trade-api/ws/v2` |
+| `demo` | `https://external-api.demo.kalshi.co/trade-api/v2` | `wss://demo-api.kalshi.co/trade-api/ws/v2` |
 
 !!! note "Host naming"
-    Kalshi has referenced both `api.elections.kalshi.com` (used by the official
-    starter code) and `external-api.kalshi.com` (newer docs) for production. This
-    framework defaults to the battle-tested starter-code hosts and exposes the
-    base URLs in `kalshi_bot/config.py` so you can override them if Kalshi
-    migrates.
+    REST uses Kalshi's current `external-api.*` hosts. The older
+    `api.elections.kalshi.com` / `demo-api.kalshi.co` hosts are still accepted by
+    Kalshi as "shared" hosts and are kept for WebSockets. All base URLs live in
+    `kalshi_bot/config.py` if you need to override them.
 
 ## Programmatic use
 
